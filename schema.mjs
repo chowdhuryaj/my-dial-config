@@ -13,7 +13,7 @@ export const ranges = {
   ring_fling: [1,5,1,''], cursor_speed: [.3,3,.05,'×'], cursor_accel: [0,2.5,.05,'×'],
   cursor_deadzone: [2,16,1,'px'], scroll_sens: [.3,3,.05,'×'], scroll_inertia: [150,1000,10,'ms',true],
   knob_inertia: [150,900,10,'ms',true], hold_ms: [200,1200,10,'ms',true], rim_step_deg: [6,45,1,'°'],
-  bright: [15,100,1,'%'], idle_s: [10,600,5,'s',true], switcher_idle_ms: [200,5000,50,'ms'],
+  bright: [15,100,1,'%'], idle_s: [10,600,1,'s',true], switcher_idle_ms: [200,5000,50,'ms'],
   pomo_min: [5,90,1,'min']
 };
 export const FEEL = Object.keys(ranges).filter(k => !['idle_s','switcher_idle_ms','pomo_min'].includes(k));
