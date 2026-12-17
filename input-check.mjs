@@ -1,6 +1,6 @@
 import {button,el,row,pair,hint,h2,h3,kbd,section,select,tag,warn} from './ui.mjs';
 import {eventToChord,prettyKey} from './controls.mjs';
-import {checkEvent,checkSteps} from './reading.mjs';
+import {checkEvent,checkSteps,enterRads} from './reading.mjs';
 
 export function inputCheck(v,cfg) {
   const w = v.ws, u = v.ui;
@@ -81,7 +81,7 @@ export function inputCheck(v,cfg) {
   if (steps.length) update();
   return section(null,w?pair(h3('Input check'),tally):h2('Check the receiver',tally),
     hint(w ? 'Select a button or Ring direction, then use the physical dial. No text or audio is recorded. Verify the actual app and mic separately.' :
-      'Use an approved receiver with the PowerScribe mic off. From Trackpad, press Power once and tap Rads at 6 o’clock.'),
+      'Use an approved receiver with the PowerScribe mic off. '+enterRads),
     w?.demo ? warn('Demo practice only. You can use your keyboard. This does not verify a dial.') : null,
     w?.dirty ? warn('The test uses the last read, before your pending edits.') : null,
     w && w.hello.mode!=='rads'?row(button('Switch dial to Rads',()=>v.switchMode('rads'),'',{disabled:!(cfg.modes&32)||w.lost}),

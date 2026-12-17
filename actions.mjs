@@ -1,4 +1,4 @@
-import {CONSUMER,DIAL_OPS,MODES,INPUTS,ROTARIES,ROTARY,HAPTICS,describe} from './controls.mjs';
+import {CONSUMER,DIAL_OPS,MODES,INPUTS,ROTARIES,ROTARY,HAPTICS,POWER_HELP,BOOT_HELP,VOICE_FALLBACK,describe} from './controls.mjs';
 import {box,button,el,field,hint,h3,iconButton,number,pair,row,shortText,strong,select,segments,tag,toggle,chordField,titleCase,armed,picker} from './ui.mjs';
 import {mark} from './icons.mjs';
 import {clone} from './documents.mjs';
@@ -149,11 +149,14 @@ export function inputEditor(v,id) {
     set(target[ref],k,value);
   });
   const host = w.draft.config.host_os;
-  const inherited = rot ? ROTARY[shared?.m] : describe(shared,host);
+  const empty = k==='boot1' ? VOICE_FALLBACK : 'None';
+  const inherited = rot ? ROTARY[shared?.m] : shared ? describe(shared,host) : empty;
   const options=id?{inherit:'Inherit · '+inherited,...ROTARY}:ROTARY;
   const dir=u.inputDirection;
   return box('stack',field('Input',select('Input',INPUTS,k,key=>{u.input=key;v.render();})),
-    hint('Deck honors the bindings below. Trackpad and Rads reserve Power. Trackpad Voice uses Boot tap.'),
+    hint(k==='boot1' ? BOOT_HELP+' Without an assigned action, Voice sends the backtick key.' :
+      k==='boot2'||k==='bootH' ? 'This binding applies outside Trackpad and Rads. '+BOOT_HELP :
+      POWER_HELP),
     rot ? [
       field('Behavior',select('Behavior',options,a?.m || 'inherit',m=>change(m==='inherit'?undefined:{...a,m}))),
       a && k==='rim' && pair('Angle per step (°)',number('Input step angle',a.deg??15,6,45,deg=>change({...a,deg}))),
@@ -161,6 +164,6 @@ export function inputEditor(v,id) {
         segments('Turn action',{ccw:'Counterclockwise',cw:'Clockwise'},dir,d=>{u.inputDirection=d;v.render();}),
         actionEditor(v,a[dir],act=>change(set({...a},dir,act)))
       ]
-    ] : actionEditor(v,a,change,id?'Inherit · '+inherited:'None'),
+    ] : actionEditor(v,a,change,id?'Inherit · '+inherited:empty),
     id && a && button('Use Shared input',()=>change(undefined),'quiet'));
 }

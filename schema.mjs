@@ -162,7 +162,8 @@ export function action(a) {
   return o;
 }
 function inputs(map, shared) {
-  keys(map, Object.keys(INPUTS), 'input');
+  // Round-trip old profiles without offering reserved power controls.
+  keys(map, [...Object.keys(INPUTS), 'pwr1', 'pwr2', 'pwrH'], 'input');
   const out = {};
   for (const [k,value] of Object.entries(map)) {
     if (!ROTARIES.includes(k)) { out[k] = action(value); continue; }
@@ -336,7 +337,8 @@ export function checkReferences(state, baseline) {
   const targets = (inputs,slots=[]) => {
     const refs = new Set();
     const add = a => { if (a?.t==='dial' && a.op==='profile' && a.s) refs.add(a.s); };
-    for (const a of Object.values(inputs || {})) {
+    for (const [id,a] of Object.entries(inputs || {})) {
+      if (!Object.hasOwn(INPUTS,id)) continue;
       add(a);
       add(a.cw);
       add(a.ccw);

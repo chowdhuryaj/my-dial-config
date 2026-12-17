@@ -1,7 +1,7 @@
 // Reference layouts only. This entry point never opens a transport, writes a Draft or stores events.
 import {$,button,box,el,field,hint,h2,h3,row,section,select,strong,tag,toggle,warn} from './ui.mjs';
 import {radsPreview} from './rads.mjs';
-import {focusNote,micNote,preset,ringKeys} from './reading.mjs';
+import {enterRads,focusNote,micNote,preset,ringKeys} from './reading.mjs';
 import {radsFace} from './dial.mjs';
 import {prettyKey} from './controls.mjs';
 import {inputCheck} from './input-check.mjs';
@@ -29,14 +29,14 @@ function updateCard(cfg) {
   const item=(lead,copy)=>el('p',{},strong(lead+' '),copy);
   $('roomCard').replaceChildren(
     box('cardHeading',strong('MY DIAL    /    RADS'),strong(examples[layout]+'   ·   Reference only')),
-    h2('From Trackpad, press Power once and tap Rads at 6 o’clock.'),
+    h2(enterRads),
     el('p',{},'Use a site-approved receiver and a training case without patient information. '+focusNote),
     box('cardFaces',face(false),face(true)),
     item('Tap to toggle.','With PowerScribe focused and its mic off, tap the center for F4. Confirm the mic starts. Tap again and confirm it stops.'),
     item('Hold to talk.','From READY with the mic off, hold the center past '+cfg.rads.ptt_ms+' ms, then release. Confirm the second F4 actually stops the mic.'),
     item('Move by field.','Use the left and right Field buttons or turn the Ring one step. Verify both directions in a training template.'),
     item('Check focus before PACS.','The bottom button changes faces. The center still sends F4. Verify viewer bindings on a training study before use.'),
-    box('cardCaution',item('Stop if unsure.','The dial estimates mic state. If focus or the link changes, check the actual mic and use workstation controls.'),
+    box('cardCaution',item('Check the mic.','The dial estimates mic state. Verify it in PowerScribe after focus or link changes and before turning off with PWR.'),
       item('Avoid Deck for dictation.','Full on layer 2 of the factory Reading Room profile sends F11 on Windows. It can reject a report in PowerScribe.')),
     el('p',{className:'cardSource'},'Reference layout only. Check local bindings against Microsoft’s “Keyboard shortcuts in PowerScribe One” and your site’s PACS configuration.'));
 }
@@ -73,6 +73,7 @@ function render() {
     check,
     ...(layout==='factory' && !v.ui.pacs ? [hint('The first six checks cover Dictate, fields and the Ring. Skip the editing keys unless you plan to use them.')] : []),
     hint('Pick a control on the picture, then use the physical dial. This page cannot read the dial or tell which keyboard sent a key.'),
+    hint('With the updated firmware, touch a blank screen once to wake it. Use PWR after shutdown. Check the mic before turning off.'),
     ...(v.ui.pacs && layout==='essential'?[warn('Essentials leaves the outer PACS keys off. The center still sends F4.')]:[]),
     ...(layout==='combined'?[warn('iSite 4.7 is a site example. F7 can run spell check in PowerScribe. Verify focus before each test.')]:[]),
     ...(v.ui.pacs?[warn('The PACS face also sends F4 from the center. It cannot bring PowerScribe to the front.')]:[]),

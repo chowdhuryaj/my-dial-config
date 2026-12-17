@@ -10,6 +10,7 @@ export const PACS_LABELS = tools.map(([l]) => l);
 export const DICTATE = ['undo','redo','field_prev','dictate','field_next','word_prev','del','word_next'];
 export const micNote = 'The dial estimates mic state. Check PowerScribe before and after speaking, especially after a focus or link change.';
 export const focusNote = 'Keys go to the focused window. Changing faces never switches applications.';
+export const enterRads = 'From Trackpad, press BOOT once and tap Rads at 6 o’clock.';
 const risky = k => /(^|\+)F1[12]$/.test(k);
 // Deck shortcuts (including Windows overrides) are separate from the two Rads faces.
 export function reportKeys(profile, defaults) {
@@ -39,7 +40,7 @@ export function reportKeys(profile, defaults) {
       }
     }
   }
-  for(const [id,a] of Object.entries(profile?.in || defaults || {})) scan(a,{id,
+  for(const [id,a] of Object.entries(profile?.in || defaults || {})) if (Object.hasOwn(INPUTS,id)) scan(a,{id,
     control:(profile?.name || 'Shared')+' · '+INPUTS[id]});
   return results;
 }

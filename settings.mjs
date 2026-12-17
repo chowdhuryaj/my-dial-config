@@ -1,4 +1,4 @@
-import {MODES,pageSize,radialGroups,radialName,resolveSlot,setChar,slotLabel} from './controls.mjs';
+import {MODES,POWER_HELP,BOOT_HELP,pageSize,radialGroups,radialName,resolveSlot,setChar,slotLabel} from './controls.mjs';
 import {radialFace,statusFace,slotIndex} from './dial.mjs';
 import {names,enums,FEEL,clamp,ranges,supported} from './schema.mjs';
 import {factoryConfig} from './starters.mjs';
@@ -23,6 +23,17 @@ function liveToggle(v) {
   return row(toggle('Live tuning',v.ui.live,v.toggleLive,{disabled:v.ws.uncertain||v.ws.lost}),v.ui.live && tag('RAM only','warn'));
 }
 const supports = (v,k) => supported(k,v.ws.hello.caps) && Object.hasOwn(v.ws.draft.config,k);
+// Match power::target in src/remote/power.h. Times are measured from the last activity.
+export function idleSummary(seconds) {
+  if (!seconds) return 'Idle dimming, screen blanking and automatic shutdown are off.';
+  const duration = s => s<60 ? s+' s' : Math.floor(s/60)+' min'+(s%60 ? ' '+s%60+' s' : '');
+  return 'On battery, the dial dims after '+duration(seconds)+', turns the screen off after '+duration(2*seconds)+
+    ' and powers down after '+duration(Math.max(600,3*seconds))+'. On USB, only the screen dims.';
+}
+export function dictationSummary(bright) {
+  const level=bright>45 ? 'brightness drops to 45% after 2 seconds' : 'brightness stays at '+bright+'%';
+  return 'Rads stays awake during dictation. On battery, '+level+'.';
+}
 function controls(v,list) {
   const w=v.ws,c=w.draft.config;
   return list.filter(k=>supports(v,k)).map(k=>{
@@ -38,15 +49,21 @@ function controls(v,list) {
     const value = c[k] || (off?factoryConfig[k]:0);
     const numeric = number(label+' value',c[k],off?0:min,max,n=>apply(clamp(k,n)), 'any');
     numeric.disabled = off && !c[k];
+    const describePower = k==='idle_s' ? idleSummary : k==='bright' && w.hello.caps.rads ? dictationSummary : null;
+    const summary = describePower && hint(describePower(c[k]));
     const slider = el('input',{type:'range',min,max,step,value,'aria-label':label,disabled:off&&!c[k],
       oninput:e=>{
         const n=clamp(k,e.target.valueAsNumber);
         numeric.value=n;
+        if (summary) summary.textContent=describePower(n);
         apply(n,true);
       },onchange:()=>{ if (k==='pad_ring_r') v.render(); }});
     const input = box('slider',el('span',{},label),slider,row(numeric,el('small',{},unit)));
     if (off) input.prepend(toggle('Enable '+label,!!c[k],on=>apply(on?factoryConfig[k]:0),{'aria-label':'Enable '+label}));
-    return input;
+    if (!summary) return input;
+    summary.id=k==='idle_s' ? 'idle-summary' : 'dictation-summary';
+    for (const control of [numeric,slider]) control.setAttribute('aria-describedby',summary.id);
+    return [input,summary];
   });
 }
 function tuning(v) {
@@ -154,7 +171,14 @@ export function deviceEditor(v) {
     box('preview-caption',button('Snapshots & files',()=>openFiles(v)),button('Test & Diag',()=>v.go('diag'),'quiet'))],
   right:[
     h2('Device',liveToggle(v)),hint('Settings apply across profiles. Rads always sends Windows shortcuts.'),
-    section(null,controls(v,['host_os','bright','idle_s']),row(controls(v,['reduce_motion','haptics','speaker']))),
+    section(null,controls(v,['host_os','bright','idle_s']),
+      row(controls(v,['reduce_motion','haptics','speaker']))),
+    details('PWR and BOOT',[
+      hint(POWER_HELP),hint(BOOT_HELP),
+      hint('A touch, a Ring turn or BOOT wakes a blank screen. After shutdown, use PWR. A running focus timer prevents automatic shutdown.'),
+      hint('During Rads dictation on battery, brightness is capped at 45% after 2 seconds. Opening the Picker, connecting USB or stopping dictation restores normal brightness. Check the PowerScribe mic before turning off.'),
+      hint('These controls require the updated dial firmware. Saving settings here does not update firmware.')
+    ]),
     details('Enabled modes',[
       hint('Deck stays available. Disabling the current mode returns the dial to Deck after saving.'),
       box('modeList',MODES.map((mode,i)=>(w.hello.caps.modes??MODES).includes(mode) &&

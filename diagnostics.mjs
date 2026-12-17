@@ -1,7 +1,7 @@
 import {inputCheck} from './input-check.mjs';
 import {button,el,box,row,pair,hint,h2,h3,section,details,select,toggle,tag,warn,download,notice,titleCase} from './ui.mjs';
-import {HAPTICS,MODES,INPUTS,ROTARY,describe,prettyKey,pageSize,resolveSlot,slotLabel,DECK} from './controls.mjs';
-import {faceButtons,focusNote,ringKeys,micNote,shortcutWarnings,reportKeys,reportWarning} from './reading.mjs';
+import {HAPTICS,MODES,INPUTS,ROTARY,POWER_HELP,BOOT_HELP,VOICE_FALLBACK,describe,prettyKey,pageSize,resolveSlot,slotLabel,DECK} from './controls.mjs';
+import {enterRads,faceButtons,focusNote,ringKeys,micNote,shortcutWarnings,reportKeys,reportWarning} from './reading.mjs';
 import {canRads,presetDialog,radsPreview} from './rads.mjs';
 import {statusFace,profileFace} from './dial.mjs';
 import {mark} from './icons.mjs';
@@ -24,6 +24,7 @@ function diagPanel(v) {
     pair(h3('Connection'),button([mark('reload',16),'Refresh'],()=>rpc('diag',()=>notice('Diagnostics refreshed')),'small',{disabled})),
     w.demo ? hint('No device in Demo. Connect for battery, radio, storage and haptic data.') :
       readings({'Controller':h.fw,'Mode':titleCase(h.mode),'Battery':h.batt==null?'Unknown':h.batt+'%'+(h.charging?' · charging':''),
+        'USB power':bool(h.powered),'Screen':h.screen ? titleCase(h.screen) : 'Unknown',
         'Linked':bool(h.linked),'Paired / encrypted':bool(h.paired)+' / '+bool(h.encrypt),'Flash available':bool(h.persistent),
         'Radio signal':h.rssi!=null?h.rssi+' dBm':'—','Input failures':h.input_failures,'Last fault':d.last_input_fault,
         'Haptic driver ready':bool(d.haptics?.ready),'Rotation':d.rotation_deg!=null?d.rotation_deg+'°':'—'}),
@@ -110,6 +111,7 @@ export function sheet(data,p,canUseRads,radial=true) {
   for(let l=0;l<p.layers;l++) sections.push([p.name+' · Layer '+(l+1),tileList(p,l,c.host_os)]);
   sections.push(['Profile inputs',Object.entries(INPUTS).map(([k,label])=>{
     const a=p.in?.[k] || c.defaults[k];
+    if (k==='boot1' && !a) return [label,VOICE_FALLBACK];
     if (a?.m==='keys') return [label,['ccw','cw'].map(dir=>describe(a[dir],c.host_os)).join(' / ')];
     return [label,a?.m ? ROTARY[a.m] || a.m : describe(a,c.host_os)];
   })]);
@@ -128,7 +130,7 @@ export function learn(v) {
   const warnings=[...(rads?shortcutWarnings(c.rads,c.knob_dir):[]),...reportKeys(p).map(reportWarning),
     ...reportKeys(null,c.defaults).map(reportWarning)];
   const title = 'My Dial · '+(w.demo?'Demo':w.dirty?'Draft':'Last read')+' · '+p.name+' · '+(c.host_os==='win'?'Windows':'Mac');
-  const notes = [rads && focusNote,rads && micNote,
+  const notes = [POWER_HELP,BOOT_HELP,'Outside Trackpad and Rads, BOOT uses the double-tap and hold bindings below.',rads && enterRads,rads && focusNote,rads && micNote,
     rads && (c.rads.ptt_ms ? 'From Ready, hold past '+c.rads.ptt_ms+' ms and lift to send the second toggle.' : 'Tap once to start, again to stop.'),
     ...warnings].filter(Boolean);
   const text = [title,...notes,
@@ -144,7 +146,7 @@ export function learn(v) {
       },'small'))),
     hint(w.demo?'Generated from the Demo.':w.dirty?'Includes unsaved Draft edits.':'Generated from the last verified read.'),
     rads && section('Reading room',
-      hint(focusNote),hint(micNote),hint(c.rads.ptt_ms?
+      hint(enterRads),hint(focusNote),hint(micNote),hint(c.rads.ptt_ms?
         `Tap Dictate to toggle. From Ready, hold past ${c.rads.ptt_ms} ms, then lift to send a second toggle.`:'Tap to start and tap again to stop.'),
       ...warnings.map(s=>warn(s)),
       row(button('Reading-room setup',()=>presetDialog(v)),button('Test inputs',()=>v.go('diag'),'quiet'))),
@@ -152,10 +154,14 @@ export function learn(v) {
     section(null,pair(h3('Profile reference'),chooseProfile),
       hint('Tiles run clockwise from 12 o’clock. The center tile is separate. Disabled shortcuts show Off.')),
     ...items.slice(rads?2:0).map(([title,rows],i)=>details(title,table(rows),i===0)),
+    details('PWR and BOOT',[
+      hint(POWER_HELP),hint(BOOT_HELP),
+      hint('Outside Trackpad and Rads, BOOT uses the double-tap and hold bindings under Profile inputs. In Rads, tap BOOT for the Picker.'),
+      hint('If the screen is blank, touch it or turn the Ring once to wake it. After shutdown, use PWR.')
+    ]),
     details('Trackpad gestures',[
       hint('Slide inside the Rim to point. Tap for a click. Two fingers scroll. Turn around the touch Rim to scroll vertically.'),
-      hint('Hold a shortcut to open its Fan. Slide to a choice and lift. Pause over a choice for 220 ms to open a deeper Fan.'),
-      hint('Press Power once for the Picker. In Trackpad, press twice for Apps or hold for Voice. In Rads, only a single press opens the Picker.')
+      hint('Hold a shortcut to open its Fan. Slide to a choice and lift. Pause over a choice for 220 ms to open a deeper Fan.')
     ]),
     details('Moving to Windows',[
       hint('Save and verify settings on your Mac first. Where approved, the paired receiver sends input without the configurator open. Do not run the Mac Bridge on a reading-room computer.'),

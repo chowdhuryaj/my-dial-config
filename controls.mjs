@@ -14,10 +14,12 @@ export const ROTARY = {
   scroll_v: 'Vertical scroll', scroll_h: 'Horizontal scroll', volume: 'Volume', zoom: 'Zoom',
   app_switch: 'Switch apps', shuttle: 'Shuttle', keys: 'Custom actions', off: 'Off'
 };
+export const POWER_HELP = 'With the updated firmware, press and release PWR to turn off. Press it again to start. Tap BOOT to open or close the Picker or to go back.';
+export const BOOT_HELP = 'In Trackpad with the Picker closed, double-tap BOOT for Apps or hold it for 700 ms for Voice.';
+export const VOICE_FALLBACK = 'Backtick (Voice fallback)';
 export const INPUTS = {
   knob: 'Ring', rim: 'Rim', center: 'Hold center + turn',
-  pwr1: 'Power · tap', pwr2: 'Power · double tap', pwrH: 'Power · hold',
-  boot1: 'Boot · tap / Trackpad voice', boot2: 'Boot · double tap', bootH: 'Boot · hold',
+  boot1: 'Trackpad · BOOT hold (Voice)', boot2: 'BOOT · double tap', bootH: 'BOOT · hold',
   tap2: 'Two-finger tap', swL: 'Swipe left', swR: 'Swipe right', swU: 'Swipe up', swD: 'Swipe down',
   flip: 'Flip', flick: 'Flick'
 };
