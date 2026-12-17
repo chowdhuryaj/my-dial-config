@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="color-scheme" content="dark">
+  <title>My Dial · Reading Room Check</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="room">
+  <a class="skip" href="#inspector">Skip to checks</a>
+  <header><div class="bar shell">
+    <h1>My Dial · Reading room</h1>
+    <span class="tag">Input check only</span>
+    <div id="reference" class="row"></div>
+  </div></header>
+  <main id="editor" class="shell">
+    <section id="preview" aria-label="Reference dial"></section>
+    <section id="inspector" tabindex="-1" aria-label="Workstation checks">
+      <h2>Open Reading Room Check.html in a desktop browser</h2>
+      <p>Use a training workspace. Keep PowerScribe’s mic off while checking keys.</p>
+    </section>
+  </main>
+  <article id="roomCard" class="printSheet"></article>
+  <footer class="shell">No serial access, microphone access or saved results. Reload to clear this session. <a href="./">Open My Dial configurator</a></footer>
+  <script type="module" src="./room.mjs"></script>
+</body>
+</html>
